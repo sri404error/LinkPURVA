@@ -20,9 +20,9 @@ function App() {
     100,
     Math.round(
       rainfall * 0.3 +
-        roadCondition * 0.3 +
-        weatherRisk * 0.2 +
-        landslideRisk * 0.2
+      roadCondition * 0.3 +
+      weatherRisk * 0.2 +
+      landslideRisk * 0.2
     )
   );
 
@@ -187,12 +187,18 @@ function App() {
 
   const getTranslatedIncidentType = (type) => {
     const translations = {
+      "Road Blockage": t("roadBlockage"),
       "Road Blocked": t("roadBlocked"),
       Landslide: t("landslide"),
+      "Heavy Rainfall": t("heavyRainfallIncident"),
       Flooding: t("flooding"),
       "Road Damage": t("roadDamage"),
       "Bridge Damage": t("bridgeDamage"),
       "Heavy Traffic": t("heavyTraffic"),
+      "Vehicle Breakdown": t("vehicleBreakdown"),
+      "Supply Shortage": t("supplyShortage"),
+      Other: t("otherIncident"),
+      "Route Condition": t("routeCondition"),
     };
 
     return translations[type] || type;
@@ -204,6 +210,8 @@ function App() {
       Medium: t("severityMedium"),
       High: t("severityHigh"),
       Critical: t("severityCritical"),
+      Normal: t("normal"),
+      Emergency: t("emergencyPriority"),
     };
 
     return translations[value] || value;
@@ -285,9 +293,8 @@ function App() {
           {menuItems.map(([icon, value, label]) => (
             <button
               key={value}
-              className={`nav-item ${
-                activePage === value ? "active" : ""
-              }`}
+              className={`nav-item ${activePage === value ? "active" : ""
+                }`}
               onClick={() => setActivePage(value)}
             >
               <span className="nav-icon">{icon}</span>
@@ -480,17 +487,16 @@ function App() {
                 {fieldReports.slice(0, 3).map((report) => (
                   <div className="incident" key={report.id}>
                     <div
-                      className={`incident-icon ${
-                        report.severity === "Critical" ||
+                      className={`incident-icon ${report.severity === "Critical" ||
                         report.severity === "High"
-                          ? "red-icon"
-                          : report.severity === "Medium"
-                            ? "orange-icon"
-                            : "blue-icon"
-                      }`}
+                        ? "red-icon"
+                        : report.severity === "Medium"
+                          ? "orange-icon"
+                          : "blue-icon"
+                        }`}
                     >
                       {report.severity === "Critical" ||
-                      report.severity === "High"
+                        report.severity === "High"
                         ? "!"
                         : report.severity === "Medium"
                           ? "⚠"
@@ -1791,7 +1797,7 @@ function App() {
                           : report.type === "Flooding"
                             ? "≋"
                             : report.type ===
-                                "Bridge Damage"
+                              "Bridge Damage"
                               ? "⚠"
                               : "!"}
                       </div>
@@ -1866,6 +1872,8 @@ function App() {
               <div className="ai-large-icon">⚠</div>
             </div>
 
+            {/* INCIDENT STATS */}
+
             <section className="stats">
               <div className="stat-card">
                 <span>{t("totalReports")}</span>
@@ -1897,8 +1905,7 @@ function App() {
                 <strong>
                   {
                     fieldReports.filter(
-                      (report) =>
-                        report.severity === "Critical"
+                      (report) => report.severity === "Critical"
                     ).length
                   }
                 </strong>
@@ -1944,9 +1951,7 @@ function App() {
 
                   <h3>{t("noFieldIncidents")}</h3>
 
-                  <p>
-                    {t("noFieldIncidentsDescription")}
-                  </p>
+                  <p>{t("noFieldIncidentsDescription")}</p>
                 </div>
               ) : (
                 <div className="field-history-list">
@@ -1961,9 +1966,7 @@ function App() {
                         <div className="history-top">
                           <div>
                             <strong>
-                              {getTranslatedIncidentType(
-                                report.type
-                              )}
+                              {getTranslatedIncidentType(report.type)}
                             </strong>
 
                             <span>{report.time}</span>
@@ -1972,9 +1975,7 @@ function App() {
                           <div
                             className={`severity-badge ${report.severity.toLowerCase()}`}
                           >
-                            {getTranslatedSeverity(
-                              report.severity
-                            )}
+                            {getTranslatedSeverity(report.severity)}
                           </div>
                         </div>
 
@@ -1990,8 +1991,7 @@ function App() {
                             setFieldReports(
                               (previousReports) =>
                                 previousReports.filter(
-                                  (item) =>
-                                    item.id !== report.id
+                                  (item) => item.id !== report.id
                                 )
                             );
                           }}
@@ -2005,13 +2005,13 @@ function App() {
               )}
             </section>
 
-            {/* ORIGINAL INCIDENT FEED */}
+            {/* INCIDENT FEED */}
 
             <section className="panel">
               <div className="panel-header">
                 <div>
                   <div className="panel-label">
-                    LIVE INCIDENT FEED
+                    {t("liveIncidentFeed")}
                   </div>
 
                   <h3>{t("reportedIncidents")}</h3>
@@ -2021,27 +2021,27 @@ function App() {
                   <button
                     className="primary-button"
                     onClick={() =>
-                      setShowIncidentForm(
-                        !showIncidentForm
-                      )
+                      setShowIncidentForm(!showIncidentForm)
                     }
                   >
-                    + REPORT INCIDENT
+                    + {t("reportIncident")}
                   </button>
                 </div>
               </div>
 
+              {/* NEW INCIDENT FORM */}
+
               {showIncidentForm && (
                 <div className="incident-form-panel">
                   <div className="panel-label">
-                    NEW INCIDENT REPORT
+                    {t("newIncidentReport")}
                   </div>
 
-                  <h3>Report a Logistics Incident</h3>
+                  <h3>{t("reportLogisticsIncident")}</h3>
 
                   <div className="incident-form-grid">
                     <div>
-                      <label>INCIDENT TYPE</label>
+                      <label>{t("incidentType")}</label>
 
                       <select
                         value={newIncident.type}
@@ -2052,17 +2052,34 @@ function App() {
                           })
                         }
                       >
-                        <option>Road Blockage</option>
-                        <option>Landslide</option>
-                        <option>Heavy Rainfall</option>
-                        <option>Vehicle Breakdown</option>
-                        <option>Supply Shortage</option>
-                        <option>Other</option>
+                        <option value="Road Blockage">
+                          {t("roadBlockage")}
+                        </option>
+
+                        <option value="Landslide">
+                          {t("landslide")}
+                        </option>
+
+                        <option value="Heavy Rainfall">
+                          {t("heavyRainfallIncident")}
+                        </option>
+
+                        <option value="Vehicle Breakdown">
+                          {t("vehicleBreakdown")}
+                        </option>
+
+                        <option value="Supply Shortage">
+                          {t("supplyShortage")}
+                        </option>
+
+                        <option value="Other">
+                          {t("otherIncident")}
+                        </option>
                       </select>
                     </div>
 
                     <div>
-                      <label>SEVERITY</label>
+                      <label>{t("severity")}</label>
 
                       <select
                         value={newIncident.severity}
@@ -2073,18 +2090,26 @@ function App() {
                           })
                         }
                       >
-                        <option>Normal</option>
-                        <option>High</option>
-                        <option>Emergency</option>
+                        <option value="Normal">
+                          {t("normal")}
+                        </option>
+
+                        <option value="High">
+                          {t("high")}
+                        </option>
+
+                        <option value="Emergency">
+                          {t("emergencyPriority")}
+                        </option>
                       </select>
                     </div>
 
                     <div className="full-field">
-                      <label>LOCATION</label>
+                      <label>{t("location")}</label>
 
                       <input
                         type="text"
-                        placeholder="Enter incident location"
+                        placeholder={t("incidentLocationPlaceholder")}
                         value={newIncident.location}
                         onChange={(event) =>
                           setNewIncident({
@@ -2096,16 +2121,17 @@ function App() {
                     </div>
 
                     <div className="full-field">
-                      <label>DESCRIPTION</label>
+                      <label>{t("description")}</label>
 
                       <textarea
-                        placeholder="Describe what happened..."
+                        placeholder={t(
+                          "incidentDescriptionPlaceholder"
+                        )}
                         value={newIncident.description}
                         onChange={(event) =>
                           setNewIncident({
                             ...newIncident,
-                            description:
-                              event.target.value,
+                            description: event.target.value,
                           })
                         }
                       ></textarea>
@@ -2116,10 +2142,12 @@ function App() {
                     className="generate-button"
                     onClick={reportIncident}
                   >
-                    SUBMIT INCIDENT REPORT
+                    {t("submitIncidentReport")}
                   </button>
                 </div>
               )}
+
+              {/* INCIDENT FILTER */}
 
               <div className="panel-header">
                 <div>
@@ -2135,20 +2163,32 @@ function App() {
                     setIncidentFilter(event.target.value)
                   }
                 >
-                  <option>All</option>
-                  <option>Normal</option>
-                  <option>High</option>
-                  <option>Emergency</option>
+                  <option value="All">
+                    {t("all")}
+                  </option>
+
+                  <option value="Normal">
+                    {t("normal")}
+                  </option>
+
+                  <option value="High">
+                    {t("high")}
+                  </option>
+
+                  <option value="Emergency">
+                    {t("emergencyPriority")}
+                  </option>
                 </select>
               </div>
+
+              {/* INCIDENT LIST */}
 
               <div className="incident-list">
                 {incidents
                   .filter(
                     (incident) =>
                       incidentFilter === "All" ||
-                      incident.severity ===
-                        incidentFilter
+                      incident.severity === incidentFilter
                   )
                   .map((incident) => (
                     <div
@@ -2156,25 +2196,28 @@ function App() {
                       key={incident.id}
                     >
                       <div
-                        className={`incident-icon ${
-                          incident.severity === "Emergency"
-                            ? "red-icon"
-                            : incident.severity === "High"
-                              ? "orange-icon"
-                              : "blue-icon"
-                        }`}
+                        className={`incident-icon ${incident.severity === "Emergency"
+                          ? "red-icon"
+                          : incident.severity === "High"
+                            ? "orange-icon"
+                            : "blue-icon"
+                          }`}
                       >
                         !
                       </div>
 
                       <div className="incident-main">
                         <div className="incident-card-top">
-                          <strong>{incident.type}</strong>
+                          <strong>
+                            {getTranslatedIncidentType(incident.type)}
+                          </strong>
 
                           <span
                             className={`severity-badge ${incident.severity.toLowerCase()}`}
                           >
-                            {incident.severity}
+                            {getTranslatedSeverity(
+                              incident.severity
+                            )}
                           </span>
                         </div>
 
@@ -2182,12 +2225,33 @@ function App() {
                           📍 {incident.location}
                         </span>
 
-                        <p>{incident.description}</p>
+                        <p>
+                          {incident.description ===
+                            "Road disruption reported on the logistics corridor."
+                            ? t("roadDisruptionDescription")
+                            : incident.description ===
+                              "Heavy rainfall may affect vehicle movement."
+                              ? t("heavyRainfallDescription")
+                              : incident.description ===
+                                "Route conditions have been updated."
+                                ? t("routeConditionsDescription")
+                                : incident.description}
+                        </p>
 
                         <div className="incident-meta">
                           <span>{incident.time}</span>
+
                           <span>•</span>
-                          <span>{incident.status}</span>
+
+                          <span>
+                            {incident.status === "Active"
+                              ? t("active")
+                              : incident.status === "Monitoring"
+                                ? t("monitoring")
+                                : incident.status === "Resolved"
+                                  ? t("resolved")
+                                  : incident.status}
+                          </span>
                         </div>
                       </div>
                     </div>
