@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "./App.css";
 
 function App() {
@@ -17,6 +17,27 @@ function App() {
   const [priority, setPriority] = useState("Normal");
   const [routeGenerated, setRouteGenerated] = useState(false);
 
+  const [incidentType, setIncidentType] = useState("Road Blocked");
+  const [severity, setSeverity] = useState("Medium");
+  const [reportDescription, setReportDescription] = useState("");
+  const [location, setLocation] = useState("");
+  const [reportSubmitted, setReportSubmitted] = useState(false);
+  const [fieldReports, setFieldReports] = useState(() => {
+    try {
+      const savedReports = localStorage.getItem("linkpurva_field_reports");
+      return savedReports ? JSON.parse(savedReports) : [];
+    } catch (error) {
+      console.error("Unable to load field reports:", error);
+      return [];
+    }
+  });
+  useEffect(() => {
+    localStorage.setItem(
+      "linkpurva_field_reports",
+      JSON.stringify(fieldReports)
+    );
+  }, [fieldReports]);
+
   const menuItems = [
     ["◈", "Dashboard"],
     ["⌁", "AI Risk"],
@@ -24,15 +45,16 @@ function App() {
     ["◉", "Vehicle Tracking"],
     ["⚠", "Incidents"],
     ["▣", "Supplies"],
+    ["📍", "Field Reports"],
   ];
 
   const riskScore = Math.min(
     100,
     Math.round(
       rainfall * 0.3 +
-        roadCondition * 0.3 +
-        weatherRisk * 0.2 +
-        landslideRisk * 0.2
+      roadCondition * 0.3 +
+      weatherRisk * 0.2 +
+      landslideRisk * 0.2
     )
   );
 
@@ -40,18 +62,71 @@ function App() {
     riskScore < 35
       ? "LOW RISK"
       : riskScore < 65
-      ? "MODERATE RISK"
-      : "HIGH RISK";
+        ? "MODERATE RISK"
+        : "HIGH RISK";
 
   const riskColor =
     riskScore < 35
       ? "#35c79b"
       : riskScore < 65
-      ? "#d4953c"
-      : "#d95d5d";
+        ? "#d4953c"
+        : "#d95d5d";
 
   const generateRoute = () => {
     setRouteGenerated(true);
+  };
+
+  const getCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      setLocation("GPS is not supported on this device");
+      return;
+    }
+
+    setLocation("Getting current location...");
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+
+        setLocation(
+          `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`
+        );
+      },
+      () => {
+        setLocation("Unable to get location");
+      }
+    );
+  }; const submitFieldReport = (e) => {
+    e.preventDefault();
+
+    if (!reportDescription.trim()) {
+      alert("Please enter incident details.");
+      return;
+    }
+
+    if (!location || location === "Getting current location...") {
+      alert("Please capture your current location first.");
+      return;
+    }
+
+    const newReport = {
+      id: Date.now(),
+      type: incidentType,
+      severity: severity,
+      description: reportDescription,
+      location: location,
+      time: new Date().toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+    };
+
+    setFieldReports((prevReports) => [
+      newReport,
+      ...prevReports,
+    ]);
+
+    setReportSubmitted(true);
   };
 
   return (
@@ -71,9 +146,8 @@ function App() {
           {menuItems.map(([icon, name]) => (
             <button
               key={name}
-              className={`nav-item ${
-                activePage === name ? "active" : ""
-              }`}
+              className={`nav-item ${activePage === name ? "active" : ""
+                }`}
               onClick={() => setActivePage(name)}
             >
               <span className="nav-icon">{icon}</span>
@@ -153,7 +227,7 @@ function App() {
 
               <div className="stat-card danger">
                 <span>INCIDENTS</span>
-                <strong>02</strong>
+                <strong>{2 + fieldReports.length}</strong>
                 <small>Last 24 hours</small>
               </div>
             </section>
@@ -238,6 +312,31 @@ function App() {
                     View all →
                   </button>
                 </div>
+                {fieldReports.slice(0, 3).map((report) => (
+                  <div className="incident" key={report.id}>
+                    <div
+                      className={`incident-icon ${report.severity === "Critical" || report.severity === "High"
+                        ? "red-icon"
+                        : report.severity === "Medium"
+                          ? "orange-icon"
+                          : "blue-icon"
+                        }`}
+                    >
+                      {report.severity === "Critical" || report.severity === "High"
+                        ? "!"
+                        : report.severity === "Medium"
+                          ? "⚠"
+                          : "i"}
+                    </div>
+
+                    <div>
+                      <strong>{report.type}</strong>
+                      <span>{report.location}</span>
+                    </div>
+
+                    <time>{report.time}</time>
+                  </div>
+                ))}
 
                 <div className="incident">
                   <div className="incident-icon red-icon">!</div>
@@ -405,8 +504,8 @@ function App() {
                   {riskScore < 35
                     ? "Routes are stable"
                     : riskScore < 65
-                    ? "Monitor conditions"
-                    : "Consider alternate routes"}
+                      ? "Monitor conditions"
+                      : "Consider alternate routes"}
                 </h3>
 
                 <p>
@@ -763,8 +862,8 @@ function App() {
                               priority === "Emergency"
                                 ? "#e56b6b"
                                 : priority === "High"
-                                ? "#e5a24d"
-                                : "#35c7b3",
+                                  ? "#e5a24d"
+                                  : "#35c7b3",
                           }}
                         >
                           {priority}
@@ -1106,8 +1205,8 @@ function App() {
                             vehicle.status === "AT RISK"
                               ? "#e56b6b"
                               : vehicle.status === "DELAYED"
-                              ? "#e5a24d"
-                              : "#35c7a7",
+                                ? "#e5a24d"
+                                : "#35c7a7",
                           fontSize: "9px",
                           fontWeight: "800",
                         }}
@@ -1182,7 +1281,568 @@ function App() {
             </section>
           </section>
         )}
+        {/* ===================================================== */}
+        {/* FIELD REPORTS */}
+        {/* ===================================================== */}
 
+        {activePage === "Field Reports" && (
+          <section className="field-report-page">
+            <div className="risk-page-header">
+              <div>
+                <div className="eyebrow">FIELD INTELLIGENCE</div>
+                <h3>Report Field Incident</h3>
+
+                <p>
+                  Submit real-time accessibility and logistics updates from the field.
+                </p>
+              </div>
+
+              <div className="ai-large-icon">📍</div>
+            </div>
+
+            <section className="panel field-report-panel">
+              {!reportSubmitted ? (
+                <form onSubmit={submitFieldReport}>
+                  <div className="field-report-grid">
+
+                    <div className="form-group">
+                      <label>INCIDENT TYPE</label>
+
+                      <select
+                        value={incidentType}
+                        onChange={(e) => setIncidentType(e.target.value)}
+                      >
+                        <option>Road Blocked</option>
+                        <option>Landslide</option>
+                        <option>Flooding</option>
+                        <option>Road Damage</option>
+                        <option>Bridge Damage</option>
+                        <option>Heavy Traffic</option>
+                      </select>
+                    </div>
+
+                    <div className="form-group">
+                      <label>SEVERITY</label>
+
+                      <select
+                        value={severity}
+                        onChange={(e) => setSeverity(e.target.value)}
+                      >
+                        <option>Low</option>
+                        <option>Medium</option>
+                        <option>High</option>
+                        <option>Critical</option>
+                      </select>
+                    </div>
+
+                  </div>
+
+                  <div className="form-group">
+                    <label>LIVE GPS LOCATION</label>
+
+                    <div className="location-box">
+                      <span>
+                        {location || "Location not captured"}
+                      </span>
+
+                      <button
+                        type="button"
+                        className="location-button"
+                        onClick={getCurrentLocation}
+                      >
+                        📍 GET CURRENT LOCATION
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="form-group">
+                    <label>INCIDENT DESCRIPTION</label>
+
+                    <textarea
+                      value={reportDescription}
+                      onChange={(e) =>
+                        setReportDescription(e.target.value)
+                      }
+                      placeholder="Describe the current situation..."
+                      rows="5"
+                    />
+                  </div>
+
+                  <div className="field-report-note">
+                    <strong>LIVE FIELD REPORTING</strong>
+
+                    <p>
+                      GPS location, incident type and severity will be sent
+                      to the LINKPURVA control centre for accessibility analysis.
+                    </p>
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="generate-button"
+                  >
+                    📡 SUBMIT FIELD REPORT
+                  </button>
+                </form>
+              ) : (
+                <div className="report-success">
+                  <div>✓</div>
+
+                  <h3>Field Report Submitted</h3>
+
+                  <p>
+                    The incident has been sent to the LINKPURVA control centre
+                    for accessibility and logistics risk analysis.
+                  </p>
+
+                  <div className="report-summary">
+                    <span>TYPE: {incidentType}</span>
+                    <span>SEVERITY: {severity}</span>
+                    <span>LOCATION: {location}</span>
+                  </div>
+
+                  <button
+                    className="primary-button"
+                    onClick={() => {
+                      setReportSubmitted(false);
+                      setReportDescription("");
+                      setLocation("");
+                    }}
+                  >
+                    CREATE ANOTHER REPORT
+                  </button>
+                </div>
+              )}
+            </section>
+            {/* FIELD REPORT HISTORY */}
+            {fieldReports.length > 0 && (
+              <section className="panel field-history-panel">
+                <div className="panel-header">
+                  <div>
+                    <div className="panel-label">REPORT HISTORY</div>
+                    <h3>Recent Field Reports</h3>
+                  </div>
+
+                  <div className="history-actions">
+                    <div className="monitoring-badge">
+                      ● {fieldReports.length} REPORT
+                      {fieldReports.length !== 1 ? "S" : ""}
+                    </div>
+
+                    <button
+                      className="clear-history-button"
+                      onClick={() => {
+                        const confirmed = window.confirm(
+                          "Are you sure you want to clear all field reports?"
+                        );
+
+                        if (confirmed) {
+                          setFieldReports([]);
+                        }
+                      }}
+                    >
+                      CLEAR HISTORY
+                    </button>
+                  </div>
+                </div>
+
+                <div className="field-history-list">
+                  {fieldReports.map((report) => (
+                    <div className="field-history-card" key={report.id}>
+
+                      <div className="history-icon">
+                        {report.type === "Landslide"
+                          ? "⛰"
+                          : report.type === "Flooding"
+                            ? "≋"
+                            : report.type === "Bridge Damage"
+                              ? "⚠"
+                              : "!"}
+                      </div>
+
+                      <div className="history-main">
+                        <div className="history-top">
+                          <div>
+                            <strong>{report.type}</strong>
+                            <span>{report.time}</span>
+                          </div>
+
+                          <div
+                            className={`severity-badge ${report.severity.toLowerCase()}`}
+                          >
+                            {report.severity}
+                          </div>
+                        </div>
+
+                        <p>{report.description}</p>
+
+                        <div className="history-location">
+                          📍 {report.location}
+                        </div>
+                        <button
+                          className="delete-report-button"
+                          onClick={() => {
+                            setFieldReports((prevReports) =>
+                              prevReports.filter((item) => item.id !== report.id)
+                            );
+                          }}
+                        >
+                          DELETE REPORT
+                        </button>
+                      </div>
+
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+          </section>
+        )}
+        {/* =====================================================
+    INCIDENTS
+    ===================================================== */}
+
+        {activePage === "Incidents" && (
+          <section className="risk-page">
+            <div className="risk-page-header">
+              <div>
+                <div className="eyebrow">LIVE INCIDENT MONITORING</div>
+                <h3>Incident Centre</h3>
+                <p>
+                  Monitor reported accessibility and logistics incidents
+                  across the regional network.
+                </p>
+              </div>
+
+              <div className="ai-large-icon">⚠</div>
+            </div>
+
+            <section className="stats">
+              <div className="stat-card">
+                <span>TOTAL REPORTS</span>
+                <strong>{fieldReports.length}</strong>
+                <small>Field reports received</small>
+              </div>
+
+              <div className="stat-card warning">
+                <span>MEDIUM / HIGH</span>
+                <strong>
+                  {
+                    fieldReports.filter(
+                      (report) =>
+                        report.severity === "Medium" ||
+                        report.severity === "High"
+                    ).length
+                  }
+                </strong>
+                <small>Requires attention</small>
+              </div>
+
+              <div className="stat-card danger">
+                <span>CRITICAL</span>
+                <strong>
+                  {
+                    fieldReports.filter(
+                      (report) => report.severity === "Critical"
+                    ).length
+                  }
+                </strong>
+                <small>Immediate attention</small>
+              </div>
+
+              <div className="stat-card">
+                <span>LOW</span>
+                <strong>
+                  {
+                    fieldReports.filter(
+                      (report) => report.severity === "Low"
+                    ).length
+                  }
+                </strong>
+                <small>Low priority reports</small>
+              </div>
+            </section>
+
+            <section className="panel factors-panel">
+              <div className="panel-header">
+                <div>
+                  <div className="panel-label">FIELD INTELLIGENCE</div>
+                  <h3>Reported Incidents</h3>
+                </div>
+
+                <div className="monitoring-badge">
+                  ● LIVE DATA
+                </div>
+              </div>
+
+              {fieldReports.length === 0 ? (
+                <div className="empty-route">
+                  <div>✓</div>
+                  <h3>No field incidents reported</h3>
+                  <p>
+                    Field reports submitted from the Field Reports module
+                    will appear here.
+                  </p>
+                </div>
+              ) : (
+                <div className="field-history-list">
+                  {fieldReports.map((report) => (
+                    <div
+                      className="field-history-card"
+                      key={report.id}
+                    >
+                      <div className="history-icon">
+                        ⚠
+                      </div>
+
+                      <div className="history-main">
+                        <div className="history-top">
+                          <div>
+                            <strong>{report.type}</strong>
+                            <span>{report.time}</span>
+                          </div>
+
+                          <div
+                            className={`severity-badge ${report.severity.toLowerCase()}`}
+                          >
+                            {report.severity}
+                          </div>
+                        </div>
+
+                        <p>{report.description}</p>
+
+                        <div className="history-location">
+                          📍 {report.location}
+                        </div>
+
+                        <button
+                          className="delete-report-button"
+                          onClick={() => {
+                            setFieldReports((prevReports) =>
+                              prevReports.filter(
+                                (item) => item.id !== report.id
+                              )
+                            );
+                          }}
+                        >
+                          DELETE REPORT
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          </section>
+        )}
+        {/* =====================================================
+    SUPPLIES
+    ===================================================== */}
+
+        {activePage === "Supplies" && (
+          <section className="risk-page">
+
+            <div className="risk-page-header">
+              <div>
+                <div className="eyebrow">RESOURCE MANAGEMENT</div>
+                <h3>Supply Centre</h3>
+                <p>
+                  Monitor essential supply availability across the
+                  North-East India logistics network.
+                </p>
+              </div>
+
+              <div className="ai-large-icon">▣</div>
+            </div>
+
+            {/* SUPPLY STATS */}
+            <section className="stats">
+
+              <div className="stat-card">
+                <span>MEDICAL</span>
+                <strong>82%</strong>
+                <small>Regional stock</small>
+              </div>
+
+              <div className="stat-card">
+                <span>FOOD</span>
+                <strong>68%</strong>
+                <small>Regional stock</small>
+              </div>
+
+              <div className="stat-card">
+                <span>EMERGENCY</span>
+                <strong>91%</strong>
+                <small>Regional stock</small>
+              </div>
+
+              <div className="stat-card warning">
+                <span>LOW STOCK</span>
+                <strong>01</strong>
+                <small>Requires attention</small>
+              </div>
+
+            </section>
+
+            {/* SUPPLY AVAILABILITY */}
+            <section className="panel factors-panel">
+
+              <div className="panel-header">
+                <div>
+                  <div className="panel-label">
+                    REGIONAL RESOURCE STATUS
+                  </div>
+                  <h3>Supply Availability</h3>
+                </div>
+
+                <div className="monitoring-badge">
+                  ● LIVE MONITORING
+                </div>
+              </div>
+
+              <div className="supply-management-list">
+
+                {/* MEDICAL */}
+                <div className="supply-management-card">
+
+                  <div className="supply-info">
+                    <div className="supply-icon">✚</div>
+
+                    <div>
+                      <strong>Medical Supplies</strong>
+                      <span>
+                        Medicines, first-aid and medical equipment
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="supply-progress-area">
+                    <div className="supply-progress-top">
+                      <span>STOCK LEVEL</span>
+                      <strong>82%</strong>
+                    </div>
+
+                    <div className="progress">
+                      <span style={{ width: "82%" }}></span>
+                    </div>
+                  </div>
+
+                  <div className="stock-status good">
+                    AVAILABLE
+                  </div>
+
+                </div>
+
+                {/* FOOD */}
+                <div className="supply-management-card">
+
+                  <div className="supply-info">
+                    <div className="supply-icon">▣</div>
+
+                    <div>
+                      <strong>Food & Essential Supplies</strong>
+                      <span>
+                        Food, drinking water and daily essentials
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="supply-progress-area">
+                    <div className="supply-progress-top">
+                      <span>STOCK LEVEL</span>
+                      <strong>68%</strong>
+                    </div>
+
+                    <div className="progress">
+                      <span style={{ width: "68%" }}></span>
+                    </div>
+                  </div>
+
+                  <div className="stock-status medium">
+                    MONITOR
+                  </div>
+
+                </div>
+
+                {/* EMERGENCY */}
+                <div className="supply-management-card">
+
+                  <div className="supply-info">
+                    <div className="supply-icon">⚠</div>
+
+                    <div>
+                      <strong>Emergency Relief</strong>
+                      <span>
+                        Emergency response and relief materials
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="supply-progress-area">
+                    <div className="supply-progress-top">
+                      <span>STOCK LEVEL</span>
+                      <strong>91%</strong>
+                    </div>
+
+                    <div className="progress">
+                      <span style={{ width: "91%" }}></span>
+                    </div>
+                  </div>
+
+                  <div className="stock-status good">
+                    AVAILABLE
+                  </div>
+
+                </div>
+
+              </div>
+
+            </section>
+
+            {/* SUPPLY LOCATIONS */}
+            <section className="panel factors-panel">
+
+              <div className="panel-header">
+                <div>
+                  <div className="panel-label">
+                    REGIONAL DISTRIBUTION
+                  </div>
+                  <h3>Supply Hubs</h3>
+                </div>
+              </div>
+
+              <div className="supply-hub-grid">
+
+                <div className="supply-hub">
+                  <strong>Guwahati</strong>
+                  <span>Main Distribution Hub</span>
+                  <b>High Availability</b>
+                </div>
+
+                <div className="supply-hub">
+                  <strong>Shillong</strong>
+                  <span>Regional Hub</span>
+                  <b>Good Availability</b>
+                </div>
+
+                <div className="supply-hub">
+                  <strong>Dibrugarh</strong>
+                  <span>Regional Hub</span>
+                  <b>Good Availability</b>
+                </div>
+
+                <div className="supply-hub">
+                  <strong>Silchar</strong>
+                  <span>Emergency Hub</span>
+                  <b>Monitor Stock</b>
+                </div>
+
+              </div>
+
+            </section>
+
+          </section>
+        )}
         {/* ===================================================== */}
         {/* OTHER PAGES */}
         {/* ===================================================== */}
@@ -1190,7 +1850,10 @@ function App() {
         {activePage !== "Dashboard" &&
           activePage !== "AI Risk" &&
           activePage !== "Route Planner" &&
-          activePage !== "Vehicle Tracking" && (
+          activePage !== "Vehicle Tracking" &&
+          activePage !== "Field Reports" &&
+          activePage !== "Incidents" &&
+          activePage !== "Supplies" && (
             <section className="coming-soon">
               <div>◈</div>
 

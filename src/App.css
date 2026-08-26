@@ -1049,3 +1049,521 @@ button {
     flex-direction: column;
   }
 }
+
+/* ===================================================== */
+/* FIELD REPORTS */
+/* ===================================================== */
+
+.field-report-page {
+  padding-bottom: 30px;
+}
+
+.field-report-panel {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.field-report-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  color: #829196;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+}
+
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  border: 1px solid #29343a;
+  background: #0c1216;
+  border-radius: 8px;
+  padding: 12px;
+  color: #dce6e8;
+  outline: none;
+}
+
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: #35b69e;
+}
+
+.form-group textarea {
+  resize: vertical;
+  min-height: 120px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.location-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 12px;
+  min-height: 48px;
+  background: #0c1216;
+  border: 1px solid #29343a;
+  border-radius: 8px;
+}
+
+.location-box span {
+  color: #718087;
+  font-size: 10px;
+  word-break: break-all;
+}
+
+.location-button {
+  flex-shrink: 0;
+  border: 1px solid #237d73;
+  background: #122827;
+  color: #35c7b3;
+  padding: 9px 12px;
+  border-radius: 7px;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.location-button:hover {
+  background: #173c3b;
+}
+
+.field-report-note {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  margin-bottom: 18px;
+  background: #0d1d20;
+  border: 1px solid #193837;
+  border-radius: 9px;
+}
+
+.field-report-note strong {
+  color: #35c7b3;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.field-report-note p {
+  margin: 0;
+  color: #829196;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.report-success {
+  min-height: 380px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.report-success > div:first-child {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #122827;
+  border: 1px solid #237d73;
+  color: #35c7b3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.report-success h3 {
+  margin: 18px 0 7px;
+  font-size: 20px;
+}
+
+.report-success p {
+  max-width: 480px;
+  color: #718087;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.report-summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 18px 0 22px;
+}
+
+.report-summary span {
+  padding: 8px 11px;
+  background: #0c1216;
+  border: 1px solid #263137;
+  border-radius: 7px;
+  color: #829196;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.report-success .primary-button {
+  margin-top: 5px;
+}
+
+/* FIELD REPORT RESPONSIVE */
+
+@media (max-width: 700px) {
+  .field-report-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .location-box {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .location-button {
+    width: 100%;
+  }
+
+  .field-report-note {
+    flex-direction: column;
+    gap: 6px;
+  }
+}
+
+/* =====================================================
+   FIELD REPORT HISTORY
+   ===================================================== */
+
+.field-history-panel {
+  max-width: 900px;
+  margin: 22px auto 0;
+}
+
+.field-history-list {
+  display: grid;
+  gap: 12px;
+}
+
+.field-history-card {
+  display: flex;
+  gap: 14px;
+  padding: 15px;
+  background: #0c1216;
+  border: 1px solid #20292f;
+  border-radius: 10px;
+  transition: border-color 0.2s ease;
+}
+
+.field-history-card:hover {
+  border-color: #31504f;
+}
+
+.history-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: #122827;
+  border: 1px solid #237d73;
+  color: #35c7b3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.history-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.history-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.history-top > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.history-top strong {
+  color: #dce6e8;
+  font-size: 12px;
+}
+
+.history-top span {
+  color: #68777e;
+  font-size: 9px;
+}
+
+.severity-badge {
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.severity-badge.low {
+  color: #35c7b3;
+  background: #122827;
+  border: 1px solid #237d73;
+}
+
+.severity-badge.medium {
+  color: #e5a24d;
+  background: #2a2115;
+  border: 1px solid #705328;
+}
+
+.severity-badge.high,
+.severity-badge.critical {
+  color: #e56b6b;
+  background: #2a1719;
+  border: 1px solid #713337;
+}
+
+.history-main p {
+  margin: 9px 0;
+  color: #829196;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.history-location {
+  color: #718087;
+  font-size: 9px;
+  word-break: break-all;
+}
+
+/* MOBILE */
+
+@media (max-width: 700px) {
+  .field-history-card {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .history-top {
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .severity-badge {
+    align-self: flex-start;
+  }
+}
+.history-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.clear-history-button {
+  border: 1px solid #713337;
+  background: #241619;
+  color: #e56b6b;
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: 8px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.clear-history-button:hover {
+  background: #351b1e;
+}
+
+.delete-report-button {
+  margin-top: 8px;
+  border: 1px solid #3b4549;
+  background: transparent;
+  color: #718087;
+  padding: 5px 8px;
+  border-radius: 5px;
+  font-size: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.delete-report-button:hover {
+  border-color: #713337;
+  color: #e56b6b;
+}
+
+@media (max-width: 700px) {
+  .history-actions {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+}
+/* =====================================================
+   SUPPLIES
+   ===================================================== */
+
+.supply-management-list {
+  display: grid;
+  gap: 12px;
+}
+
+.supply-management-card {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr auto;
+  gap: 20px;
+  align-items: center;
+  padding: 16px;
+  background: #0c1216;
+  border: 1px solid #20292f;
+  border-radius: 10px;
+}
+
+.supply-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.supply-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: #122827;
+  border: 1px solid #237d73;
+  color: #35c7b3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+}
+
+.supply-info strong {
+  display: block;
+  color: #dce6e8;
+  font-size: 11px;
+}
+
+.supply-info span {
+  display: block;
+  margin-top: 5px;
+  color: #718087;
+  font-size: 9px;
+}
+
+.supply-progress-area {
+  min-width: 150px;
+}
+
+.supply-progress-top {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 7px;
+}
+
+.supply-progress-top span {
+  color: #718087;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.supply-progress-top strong {
+  color: #dce6e8;
+  font-size: 9px;
+}
+
+.stock-status {
+  min-width: 75px;
+  text-align: center;
+  padding: 7px 8px;
+  border-radius: 6px;
+  font-size: 8px;
+  font-weight: 800;
+}
+
+.stock-status.good {
+  color: #35c7b3;
+  background: #122827;
+  border: 1px solid #237d73;
+}
+
+.stock-status.medium {
+  color: #e5a24d;
+  background: #2a2115;
+  border: 1px solid #705328;
+}
+
+.supply-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.supply-hub {
+  padding: 15px;
+  background: #0c1216;
+  border: 1px solid #20292f;
+  border-radius: 9px;
+}
+
+.supply-hub strong {
+  display: block;
+  color: #dce6e8;
+  font-size: 11px;
+}
+
+.supply-hub span {
+  display: block;
+  margin-top: 5px;
+  color: #718087;
+  font-size: 9px;
+}
+
+.supply-hub b {
+  display: block;
+  margin-top: 12px;
+  color: #35c7b3;
+  font-size: 8px;
+  text-transform: uppercase;
+}
+
+@media (max-width: 800px) {
+  .supply-management-card {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .supply-progress-area {
+    width: 100%;
+  }
+
+  .stock-status {
+    width: fit-content;
+  }
+
+  .supply-hub-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 500px) {
+  .supply-hub-grid {
+    grid-template-columns: 1fr;
+  }
+}
