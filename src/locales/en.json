@@ -1,0 +1,303 @@
+{
+    "dashboard": "Dashboard",
+    "aiRisk": "AI Risk",
+    "routePlanner": "Route Planner",
+    
+    "incidents": "Incidents",
+    "supplies": "Supplies",
+    "fieldReports": "Field Reports",
+    "smartLogistics": "SMART LOGISTICS",
+    "systemOnline": "SYSTEM ONLINE",
+    "northEastIndia": "NORTH-EAST INDIA",
+    "operations": "Operations",
+    "controlCentre": "Control Centre",
+    "welcomeTitle": "Welcome to LINKPURVA",
+    "welcomeText": "AI-powered logistics intelligence for North-East India.",
+    
+    
+    "activeRoutes": "ACTIVE ROUTES",
+    
+    "incidentsLabel": "INCIDENTS",
+    "thisWeek": "↑ 8% this week",
+    "optimizedByAI": "12 optimized by AI",
+    
+    "last24Hours": "Last 24 hours",
+    "accessibilityMap": "LOGISTICS ACCESSIBILITY MAP",
+    "regionalNetwork": "Regional Network",
+    "aiRiskAnalysis": "AI RISK ANALYSIS",
+    "regionalRisk": "Regional Risk",
+    "riskScore": "RISK SCORE",
+    "riskBasedOn": "Based on weather, rainfall, road conditions and terrain information.",
+    "aiRecommendation": "AI RECOMMENDATION",
+    "recommendationText": "Continue monitoring regional logistics conditions and use alternative routes where required.",
+    "viewFullAnalysis": "VIEW FULL ANALYSIS",
+    "liveUpdates": "LIVE UPDATES",
+    "recentIncidents": "Recent Incidents",
+    "viewAll": "View all →",
+    "roadDisruption": "Road disruption reported",
+    "heavyRainfall": "Heavy rainfall alert",
+    "routeConditionsUpdated": "Route conditions updated",
+    "resourceStatus": "RESOURCE STATUS",
+    
+    
+    "aiRiskAnalysisPage": "AI RISK ANALYSIS",
+    "currentRiskAssessment": "Current Risk Assessment",
+    "overallRisk": "Overall Risk",
+    "highRisk": "High Risk",
+    "mediumRisk": "Medium Risk",
+    "lowRisk": "Low Risk",
+    "weatherConditions": "Weather Conditions",
+    "roadConditions": "Road Conditions",
+    "terrainRisk": "Terrain Risk",
+    "rainfallImpact": "Rainfall Impact",
+    "riskFactors": "Risk Factors",
+    "aiInsights": "AI Insights",
+    "recommendedAction": "Recommended Action",
+    "monitorConditions": "Continue monitoring conditions",
+    "updatedRecently": "Updated recently",
+    "logisticsRiskIntelligence": "Logistics Risk Intelligence",
+    "riskPageDescription": "Analyse environmental and infrastructure factors affecting logistics routes.",
+    "outOf100": "OUT OF 100",
+    "regionalLogisticsAssessment": "Regional Logistics Assessment",
+    "routesAreStable": "Routes are stable",
+    "considerAlternateRoutes": "Consider alternate routes",
+    "aiRecommendationText": "The AI analysis recommends adjusting logistics decisions according to current risk indicators.",
+    "openRoutePlanner": "OPEN ROUTE PLANNER",
+    "liveMonitoring": "LIVE MONITORING",
+    "riskParameters": "Risk Parameters",
+    "liveRiskFactors": "LIVE RISK FACTORS",
+    "rainfall": "RAINFALL",
+    "roadCondition": "ROAD CONDITION",
+    "weatherRisk": "WEATHER RISK",
+    "landslideRisk": "LANDSLIDE RISK",
+    "aiRouteOptimization": "AI ROUTE OPTIMIZATION",
+"routePlannerDescription": "Compare logistics routes and identify the most suitable option.",
+
+"planARoute": "PLAN A ROUTE",
+"journeyDetails": "Journey Details",
+
+"startLocation": "START LOCATION",
+"destination": "DESTINATION",
+"cargoSupplyType": "CARGO / SUPPLY TYPE",
+"deliveryPriority": "DELIVERY PRIORITY",
+
+"generateAiRoutes": "✦ GENERATE AI ROUTES",
+
+"routePlannerNote": "The AI compares distance, estimated time, cargo requirements, priority and regional risk conditions.",
+
+"routeComparison": "ROUTE COMPARISON",
+"aiRecommendations": "AI Recommendations",
+"routesReady": "● ROUTES READY",
+
+"readyToPlanRoute": "Ready to plan your route",
+"readyToPlanDescription": "Select a start location, destination, cargo type and delivery priority, then let LINKPURVA analyse the available options.",
+
+"cargoSupply": "CARGO / SUPPLY",
+
+"recommended": "✦ RECOMMENDED",
+"alternate": "ALTERNATE",
+"routeLowRisk": "● LOW RISK",
+"moderateRisk": "● MODERATE RISK",
+
+"distance": "DISTANCE",
+"estimatedTime": "EST. TIME",
+"aiScore": "AI SCORE",
+
+"alternateRegionalCorridor": "Alternate Regional Corridor",
+"alternateRouteDescription": "An alternative option when the recommended route is unavailable.",
+
+"aiRouteInsight": "AI ROUTE INSIGHT",
+"aiRouteInsightDescription": "The recommended route currently provides the best balance between travel time, predicted logistics risk and the selected delivery priority.",
+
+"liveMap": "LIVE MAP",
+"routeVisualization": "Route Visualization",
+
+"recommendedRoute": "Recommended",
+"alternateRoute": "Alternate",
+
+"medicinesMedicalSupplies": "Medicines & Medical Supplies",
+
+"emergencyReliefMaterials": "Emergency Relief Materials",
+
+"constructionMaterials": "Construction Materials",
+
+"normal": "Normal",
+"high": "High",
+
+"recommendedDeliveryPrefix": "Recommended for",
+"recommendedDeliveryMiddle": "delivery of",
+"recommendedDeliverySuffix": "due to lower predicted disruption and better overall route conditions.",
+
+"bomdila": "Bomdila",
+
+"liveVehicleMonitoring": "LIVE VEHICLE MONITORING",
+"vehicleTracking": "Vehicle Tracking",
+"vehicleTrackingDescription": "Monitor active logistics vehicles across the North-East India network.",
+
+"activeVehicles": "ACTIVE VEHICLES",
+"currentlyMoving": "Currently moving",
+
+"liveJourneys": "Live journeys",
+
+"needsAttention": "Needs attention",
+
+"requiresMonitoring": "Requires monitoring",
+
+"liveVehicleStatus": "LIVE VEHICLE STATUS",
+"activeFleet": "Active Fleet",
+"liveTracking": "● LIVE TRACKING",
+
+"vehicle": "Vehicle",
+"currentLocation": "CURRENT LOCATION",
+"updated": "Updated",
+
+"vehicleLocationMap": "VEHICLE LOCATION MAP",
+"fleetOverview": "Fleet Overview",
+
+"active": "Active",
+"routeDelayed": "Delayed",
+"routeAtRisk": "At Risk",
+
+
+"foodSupplies": "Food Supplies",
+
+"agriculturalSupplies": "Agricultural Supplies",
+
+"guwahati": "Guwahati",
+"shillong": "Shillong",
+"dibrugarh": "Dibrugarh",
+"tezpur": "Tezpur",
+"silchar": "Silchar",
+"aizawl": "Aizawl",
+"itanagar": "Itanagar",
+"umiam": "Umiam",
+"tinsukia": "Tinsukia",
+"baihata": "Baihata",
+
+"minutesAgo": "{{count}} min ago",
+"onRoute": "ON ROUTE",
+"delayed": "DELAYED",
+"atRisk": "AT RISK",
+"liveIncidentMonitoring": "LIVE INCIDENT MONITORING",
+"incidentCentre": "Incident Centre",
+"incidentCentreDescription": "Monitor reported accessibility and logistics incidents across the regional network.",
+
+"totalReports": "TOTAL REPORTS",
+"fieldReportsReceived": "Field reports received",
+"mediumHigh": "MEDIUM / HIGH",
+"requiresAttention": "Requires attention",
+"critical": "CRITICAL",
+"immediateAttention": "Immediate attention",
+"low": "LOW",
+"lowPriorityReports": "Low priority reports",
+
+
+"reportedIncidents": "Reported Incidents",
+"liveData": "● LIVE DATA",
+
+"noFieldIncidents": "No field incidents reported",
+"noFieldIncidentsDescription": "Field reports submitted from the Field Reports module will appear here.",
+
+
+
+"severityMedium": "Medium",
+"severityHigh": "High",
+"severityCritical": "Critical",
+"severityLow": "Low",
+"resourceManagement": "RESOURCE MANAGEMENT",
+"supplyCentre": "Supply Centre",
+"supplyCentreDescription": "Monitor essential supply availability across the North-East India logistics network.",
+
+"medical": "MEDICAL",
+"food": "FOOD",
+"emergency": "EMERGENCY",
+"regionalStock": "Regional stock",
+"lowStock": "LOW STOCK",
+
+"regionalResourceStatus": "REGIONAL RESOURCE STATUS",
+"supplyAvailability": "Supply Availability",
+
+"medicalSupplies": "Medical Supplies",
+"medicalSuppliesDescription": "Medicines, first-aid and medical equipment",
+
+"foodEssentialSupplies": "Food & Essential Supplies",
+"foodEssentialSuppliesDescription": "Food, drinking water and daily essentials",
+
+"emergencyRelief": "Emergency Relief",
+"emergencyReliefDescription": "Emergency response and relief materials",
+
+"stockLevel": "STOCK LEVEL",
+"available": "AVAILABLE",
+"monitor": "MONITOR",
+
+"regionalDistribution": "REGIONAL DISTRIBUTION",
+"supplyHubs": "Supply Hubs",
+"mainDistributionHub": "Main Distribution Hub",
+"regionalHub": "Regional Hub",
+"emergencyHub": "Emergency Hub",
+"highAvailability": "High Availability",
+"goodAvailability": "Good Availability",
+"monitorStock": "Monitor Stock",
+"fieldIntelligence": "FIELD INTELLIGENCE",
+"reportFieldIncident": "Report Field Incident",
+"fieldIncidentDescription": "Submit real-time accessibility and logistics updates from the field.",
+
+"incidentType": "INCIDENT TYPE",
+"severity": "SEVERITY",
+"liveGpsLocation": "LIVE GPS LOCATION",
+"locationNotCaptured": "Location not captured",
+"getCurrentLocation": "📍 GET CURRENT LOCATION",
+
+"incidentDescription": "INCIDENT DESCRIPTION",
+"incidentDescriptionPlaceholder": "Describe the current situation...",
+
+"liveFieldReporting": "LIVE FIELD REPORTING",
+"liveFieldReportingDescription": "GPS location, incident type and severity will be sent to the LINKPURVA control centre for accessibility analysis.",
+
+"submitFieldReport": "📡 SUBMIT FIELD REPORT",
+
+"fieldReportSubmitted": "Field Report Submitted",
+"fieldReportSubmittedDescription": "The incident has been sent to the LINKPURVA control centre for accessibility and logistics risk analysis.",
+
+"type": "TYPE",
+"location": "LOCATION",
+"createAnotherReport": "CREATE ANOTHER REPORT",
+
+"reportHistory": "REPORT HISTORY",
+"recentFieldReports": "Recent Field Reports",
+"report": "REPORT",
+"reports": "REPORTS",
+"clearHistory": "CLEAR HISTORY",
+"clearHistoryConfirmation": "Are you sure you want to clear all field reports?",
+"deleteReport": "DELETE REPORT",
+
+"roadBlocked": "Road Blocked",
+"landslide": "Landslide",
+"flooding": "Flooding",
+"roadDamage": "Road Damage",
+"bridgeDamage": "Bridge Damage",
+"heavyTraffic": "Heavy Traffic",
+"comingSoonDescription": "This LINKPURVA module will be connected with live data in the next development phase.",
+
+
+"northEastIndiaMap": "North East India Map",
+"minAgo": "min",
+"hourAgo": "hr",
+"regionalAssessmentDescription": "LINKPURVA combines multiple environmental and infrastructure indicators to estimate potential logistics disruption.",
+
+
+
+"rainfallDescription": "Higher rainfall can increase route disruption.",
+"roadConditionDescription": "Poor road conditions affect delivery reliability.",
+"weatherRiskDescription": "Weather events can affect logistics movement.",
+"landslideRiskDescription": "Terrain conditions are important in North-East India.",
+
+"howAiModelWorks": "HOW THE AI MODEL WORKS",
+"multiFactorLogisticsRisk": "Multi-factor logistics risk analysis",
+"riskModelDescription": "LINKPURVA processes different indicators together to create a single understandable logistics risk score. The final system can later connect to real-time weather, road, GPS and government datasets.",
+
+"simplifiedRiskModel": "SIMPLIFIED RISK MODEL",
+"riskFormula": "Risk = Environment + Road + Weather + Terrain",
+"currentVersionWorkflow": "Current version demonstrates the AI decision workflow."
+
+}
