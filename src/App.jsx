@@ -2222,7 +2222,14 @@ function App() {
                         </div>
 
                         <span className="incident-location">
-                          📍 {incident.location}
+                          📍{" "}
+                          {incident.location === "NH-15 near Dibrugarh"
+                            ? t("nh15Dibrugarh")
+                            : incident.location === "Meghalaya Logistics Corridor"
+                              ? t("meghalayaLogisticsCorridor")
+                              : incident.location === "Guwahati → Shillong"
+                                ? t("guwahatiShillong")
+                                : incident.location}
                         </span>
 
                         <p>
@@ -2239,7 +2246,15 @@ function App() {
                         </p>
 
                         <div className="incident-meta">
-                          <span>{incident.time}</span>
+                          <span>
+                            {incident.time === "12 min ago"
+                              ? `12 ${t("minAgo")}`
+                              : incident.time === "34 min ago"
+                                ? `34 ${t("minAgo")}`
+                                : incident.time === "1 hr ago"
+                                  ? `1 ${t("hourAgo")}`
+                                  : incident.time}
+                          </span>
 
                           <span>•</span>
 
