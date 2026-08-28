@@ -1,0 +1,39 @@
+{
+  "incidents": [
+    {
+      "id": 1787921910837,
+      "type": "Heavy Rainfall",
+      "location": "Guwahati–Shillong Highway",
+      "severity": "High",
+      "description": "Guwahati–Shillong Highway",
+      "time": "2026-08-28T12:58:30.837Z",
+      "status": "Active"
+    },
+    {
+      "id": 1787921836846,
+      "type": "Road Blockage",
+      "location": "NH-6, Jowai–Shillong Corridor",
+      "severity": "Emergency",
+      "description": "Major road blockage reported due to landslide debris, affecting movement of essential supplies.",
+      "time": "2026-08-28T12:57:16.846Z",
+      "status": "Active"
+    }
+  ],
+  "supplies": [
+    {
+      "name": "Medicines & Medical Supplies",
+      "category": "Medical",
+      "stock": 82
+    },
+    {
+      "name": "Food & Essential Supplies",
+      "category": "Food",
+      "stock": 68
+    },
+    {
+      "name": "Emergency Relief Materials",
+      "category": "Emergency",
+      "stock": 91
+    }
+  ]
+}

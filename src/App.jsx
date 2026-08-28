@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import "./App.css";
 
@@ -6,7 +6,32 @@ function App() {
   const { t, i18n } = useTranslation();
 
   const [activePage, setActivePage] = useState("Dashboard");
+  const [liveVehicles, setLiveVehicles] = useState([]);
+  const [liveRoute, setLiveRoute] = useState(null);
 
+  useEffect(() => {
+  const pollVehicles = async () => {
+    try {
+      const res = await fetch("http://localhost:5000/api/vehicles");
+
+      if (!res.ok) {
+        throw new Error("Vehicle API failed");
+      }
+
+      const data = await res.json();
+
+      setLiveVehicles(data.vehicles || []);
+    } catch (e) {
+      console.error("Vehicle tracking error:", e);
+    }
+  };
+
+  pollVehicles();
+
+  const interval = setInterval(pollVehicles, 8000);
+
+  return () => clearInterval(interval);
+}, []);
   // ============================================================
   // AI RISK
   // ============================================================
@@ -16,22 +41,135 @@ function App() {
   const [weatherRisk, setWeatherRisk] = useState(25);
   const [landslideRisk, setLandslideRisk] = useState(20);
 
-  const riskScore = Math.min(
+  const [liveWeather, setLiveWeather] = useState(null);
+  const [liveRisk, setLiveRisk] = useState(null);
+  const [loadingLiveData, setLoadingLiveData] = useState(true);
+  const [liveDataError, setLiveDataError] = useState(null);
+
+  useEffect(() => {
+    const fetchLiveData = async () => {
+      try {
+        setLoadingLiveData(true);
+        setLiveDataError(null);
+
+        const lat = 26.1445;
+        const lon = 91.7362;
+
+        const weatherResponse = await fetch(
+          `http://localhost:5000/api/weather?lat=${lat}&lon=${lon}`
+        );
+
+        if (!weatherResponse.ok) {
+          throw new Error("Weather API failed");
+        }
+
+        const weatherResult = await weatherResponse.json();
+
+        const riskResponse = await fetch(
+          `http://localhost:5000/api/risk?lat=${lat}&lon=${lon}`
+        );
+
+        if (!riskResponse.ok) {
+          throw new Error("Risk API failed");
+        }
+
+        const riskResult = await riskResponse.json();
+
+        setLiveWeather(weatherResult);
+        setLiveRisk(riskResult);
+
+        // Your weather API returns: { success, weather: { success, weather: {...} } }
+        const weather = weatherResult?.weather?.weather || weatherResult?.weather;
+        const backendRisk = riskResult?.risk || riskResult;
+
+        if (weather) {
+          const rain = Number(weather.precipitation ?? weather.rain ?? 0);
+          setRainfall(Math.min(100, Math.round(rain * 20)));
+
+          const weatherCode = Number(weather.weather_code ?? 0);
+          let calculatedWeatherRisk = 10;
+
+          if (weatherCode >= 95) {
+            calculatedWeatherRisk = 90;
+          } else if (weatherCode >= 80) {
+            calculatedWeatherRisk = 75;
+          } else if (weatherCode >= 61) {
+            calculatedWeatherRisk = 65;
+          } else if (weatherCode >= 51) {
+            calculatedWeatherRisk = 45;
+          } else if (weatherCode >= 3) {
+            calculatedWeatherRisk = 25;
+          }
+
+          setWeatherRisk(calculatedWeatherRisk);
+        }
+
+        // ==========================================
+// TERRAIN RISK
+// ==========================================
+
+const terrainResponse = await fetch(
+  `http://localhost:5000/api/terrain-risk?lat=${lat}&lon=${lon}`
+);
+
+if (!terrainResponse.ok) {
+  throw new Error("Terrain API failed");
+}
+
+const terrainResult = await terrainResponse.json();
+
+if (terrainResult?.success) {
+  setLandslideRisk(
+    Number(terrainResult.landslide?.score) || 0
+  );
+
+  setRoadCondition(
+    Number(terrainResult.roadCondition?.score) || 0
+  );
+}
+
+        console.log("LIVE WEATHER:", weatherResult);
+        console.log("LIVE RISK:", riskResult);
+        console.log("TERRAIN RISK:", terrainResult); 
+      } catch (error) {
+        console.error("Live data error:", error);
+        setLiveDataError(error.message);
+      } finally {
+        setLoadingLiveData(false);
+      }
+    };
+
+    fetchLiveData();
+  }, []);
+
+  const backendRiskScore = liveRisk?.risk?.score ?? liveRisk?.score;
+
+  const calculatedRiskScore = Math.min(
     100,
     Math.round(
       rainfall * 0.3 +
-      roadCondition * 0.3 +
-      weatherRisk * 0.2 +
-      landslideRisk * 0.2
+        roadCondition * 0.3 +
+        weatherRisk * 0.2 +
+        landslideRisk * 0.2
     )
   );
 
+  const riskScore = calculatedRiskScore;
+
+  const backendRiskLevel = liveRisk?.risk?.level ?? liveRisk?.level;
+
   const riskLevel =
-    riskScore < 35
+    backendRiskLevel === "LOW"
       ? t("lowRisk")
-      : riskScore < 65
+      : backendRiskLevel === "MEDIUM"
         ? t("mediumRisk")
-        : t("highRisk");
+        : backendRiskLevel === "HIGH"
+          ? t("highRisk")
+          : riskScore < 35
+            ? t("lowRisk")
+            : riskScore < 65
+              ? t("mediumRisk")
+              : t("highRisk");
 
   const riskColor =
     riskScore < 35
@@ -52,9 +190,28 @@ function App() {
   const [priority, setPriority] = useState("Normal");
   const [routeGenerated, setRouteGenerated] = useState(false);
 
-  const generateRoute = () => {
+  const generateRoute = async () => {
+  try {
+    const res = await fetch(
+      `http://localhost:5000/api/route?from=${source}&to=${destination}`
+    );
+
+    const data = await res.json();
+
+    if (data.success) {
+      setLiveRoute(data);
+    } else {
+      console.error(data.error || "Route generation failed");
+      setLiveRoute(null);
+    }
+
     setRouteGenerated(true);
-  };
+  } catch (error) {
+    console.error("Route API error:", error);
+    setLiveRoute(null);
+    setRouteGenerated(true);
+  }
+};
 
   // ============================================================
   // INCIDENTS
@@ -63,39 +220,25 @@ function App() {
   const [incidentFilter, setIncidentFilter] = useState("All");
   const [showIncidentForm, setShowIncidentForm] = useState(false);
 
-  const [incidents, setIncidents] = useState([
-    {
-      id: 1,
-      type: "Road Blockage",
-      location: "NH-15 near Dibrugarh",
-      severity: "Emergency",
-      description:
-        "Road disruption reported on the logistics corridor.",
-      time: "12 min ago",
-      status: "Active",
-    },
-    {
-      id: 2,
-      type: "Heavy Rainfall",
-      location: "Meghalaya Logistics Corridor",
-      severity: "High",
-      description:
-        "Heavy rainfall may affect vehicle movement.",
-      time: "34 min ago",
-      status: "Monitoring",
-    },
-    {
-      id: 3,
-      type: "Route Condition",
-      location: "Guwahati → Shillong",
-      severity: "Normal",
-      description:
-        "Route conditions have been updated.",
-      time: "1 hr ago",
-      status: "Resolved",
-    },
-  ]);
+  const [incidents, setIncidents] = useState([]);
+useEffect(() => {
+  const fetchIncidents = async () => {
+    try {
+      const res = await fetch("http://localhost:5000/api/incidents");
 
+      if (!res.ok) {
+        throw new Error("Incidents API failed");
+      }
+
+      const data = await res.json();
+      setIncidents(data.incidents || []);
+    } catch (error) {
+      console.error("Incident loading error:", error);
+    }
+  };
+
+  fetchIncidents();
+}, []);
   const [newIncident, setNewIncident] = useState({
     type: "Road Blockage",
     location: "",
@@ -103,20 +246,31 @@ function App() {
     description: "",
   });
 
-  const reportIncident = () => {
-    if (!newIncident.location || !newIncident.description) {
-      alert("Please enter the location and description.");
-      return;
+const reportIncident = async () => {
+  if (!newIncident.location || !newIncident.description) {
+    alert("Please enter the location and description.");
+    return;
+  }
+
+  try {
+    const res = await fetch("http://localhost:5000/api/incidents", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(newIncident),
+    });
+
+    if (!res.ok) {
+      throw new Error("Failed to save incident");
     }
 
-    const incident = {
-      id: Date.now(),
-      ...newIncident,
-      time: "Just now",
-      status: "Active",
-    };
+    const data = await res.json();
 
-    setIncidents((previous) => [incident, ...previous]);
+    setIncidents((previous) => [
+      data.incident,
+      ...previous,
+    ]);
 
     setNewIncident({
       type: "Road Blockage",
@@ -126,7 +280,11 @@ function App() {
     });
 
     setShowIncidentForm(false);
-  };
+  } catch (error) {
+    console.error("Incident submission error:", error);
+    alert("Unable to save incident.");
+  }
+};
 
   // ============================================================
   // FIELD REPORTS
@@ -693,33 +851,53 @@ function App() {
               </section>
 
               <section className="panel recommendation-card">
-                <div className="panel-label">
-                  {t("aiRecommendation")}
-                </div>
+  <div className="panel-label">
+    {t("aiRecommendation")}
+  </div>
 
-                <div className="recommendation-big-icon">
-                  ✦
-                </div>
+  <div className="recommendation-big-icon">
+    ✦
+  </div>
 
-                <h3>
-                  {riskScore < 35
-                    ? t("routesAreStable")
-                    : riskScore < 65
-                      ? t("monitorConditions")
-                      : t("considerAlternateRoutes")}
-                </h3>
+  <h3>
+    {riskScore < 35
+      ? t("routesAreStable")
+      : riskScore < 65
+        ? t("monitorConditions")
+        : t("considerAlternateRoutes")}
+  </h3>
 
-                <p>{t("aiRecommendationText")}</p>
+  {/* LIVE AI ANALYSIS */}
+  {liveRisk?.risk?.reasons?.length > 0 && (
+    <div
+      style={{
+        marginBottom: "12px",
+        padding: "10px",
+        background: "#0c1216",
+        border: "1px solid #263137",
+        borderRadius: "8px",
+        fontSize: "11px",
+      }}
+    >
+      <strong>Live AI Analysis</strong>
 
-                <button
-                  className="primary-button"
-                  onClick={() =>
-                    setActivePage("Route Planner")
-                  }
-                >
-                  {t("openRoutePlanner")}
-                </button>
-              </section>
+      <p style={{ marginTop: "6px" }}>
+        {liveRisk.risk.reasons[0]}
+      </p>
+    </div>
+  )}
+
+  <p>{t("aiRecommendationText")}</p>
+
+  <button
+    className="primary-button"
+    onClick={() =>
+      setActivePage("Route Planner")
+    }
+  >
+    {t("openRoutePlanner")}
+  </button>
+ </section>
             </div>
 
             <section className="panel factors-panel">
@@ -736,6 +914,67 @@ function App() {
                   ● {t("liveMonitoring")}
                 </div>
               </div>
+
+              {(liveWeather?.weather?.weather || liveWeather?.weather) && (
+                <div
+                  style={{
+                    marginBottom: "16px",
+                    padding: "14px",
+                    background: "#0c1216",
+                    border: "1px solid #263137",
+                    borderRadius: "10px",
+                    display: "grid",
+                    gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+                    gap: "12px",
+                  }}
+                >
+                  {(() => {
+                    const weather =
+                      liveWeather?.weather?.weather || liveWeather?.weather;
+
+                    return (
+                      <>
+                        <div>
+                          <small>Temperature</small>
+                          <strong style={{ display: "block", marginTop: "5px" }}>
+                            {weather?.temperature ?? "--"}°C
+                          </strong>
+                        </div>
+                        <div>
+                          <small>Humidity</small>
+                          <strong style={{ display: "block", marginTop: "5px" }}>
+                            {weather?.humidity ?? "--"}%
+                          </strong>
+                        </div>
+                        <div>
+                          <small>Rainfall</small>
+                          <strong style={{ display: "block", marginTop: "5px" }}>
+                            {weather?.precipitation ?? weather?.rain ?? 0} mm
+                          </strong>
+                        </div>
+                        <div>
+                          <small>Wind Speed</small>
+                          <strong style={{ display: "block", marginTop: "5px" }}>
+                            {weather?.wind_speed ?? "--"} km/h
+                          </strong>
+                        </div>
+                      </>
+                    );
+                  })()}
+                </div>
+              )}
+
+              {loadingLiveData && (
+                <p style={{ fontSize: "11px", color: "#718087" }}>
+                  Loading live weather and AI risk data...
+                </p>
+              )}
+
+              {liveDataError && (
+                <p style={{ fontSize: "11px", color: "#e56b6b" }}>
+                  Live data error: {liveDataError}
+                </p>
+              )}
 
               <div className="factor-grid">
                 <div className="factor">
@@ -1146,14 +1385,17 @@ function App() {
                       <div className="route-details">
                         <div>
                           <span>{t("distance")}</span>
-                          <strong>104 km</strong>
+                          <strong>{liveRoute?.distanceKm ?? "--"} km</strong>
                         </div>
 
                         <div>
                           <span>{t("estimatedTime")}</span>
-                          <strong>2h 35m</strong>
+                          <strong>
+                           {liveRoute
+                             ? `${Math.floor(liveRoute.durationMinutes / 60)}h ${liveRoute.durationMinutes % 60}m`
+                             : "--"}
+                          </strong>
                         </div>
-
                         <div>
                           <span>{t("aiScore")}</span>
                           <strong>92/100</strong>
@@ -1350,52 +1592,14 @@ function App() {
                 <div className="monitoring-badge">
                   {t("liveTracking")}
                 </div>
-              </div>
-
+                </div>
               <div
                 style={{
                   display: "grid",
                   gap: "10px",
                 }}
               >
-                {[
-                  {
-                    id: "LP-204",
-                    routeFrom: "guwahati",
-                    routeTo: "shillong",
-                    cargo: "medicalSupplies",
-                    status: "onRoute",
-                    location: "umiam",
-                    time: 12,
-                  },
-                  {
-                    id: "LP-118",
-                    routeFrom: "dibrugarh",
-                    routeTo: "tezpur",
-                    cargo: "foodSupplies",
-                    status: "onRoute",
-                    location: "tinsukia",
-                    time: 8,
-                  },
-                  {
-                    id: "LP-307",
-                    routeFrom: "silchar",
-                    routeTo: "aizawl",
-                    cargo: "emergencyRelief",
-                    status: "delayed",
-                    location: "silchar",
-                    time: 21,
-                  },
-                  {
-                    id: "LP-421",
-                    routeFrom: "guwahati",
-                    routeTo: "itanagar",
-                    cargo: "agriculturalSupplies",
-                    status: "atRisk",
-                    location: "baihata",
-                    time: 5,
-                  },
-                ].map((vehicle) => (
+                {liveVehicles.map((vehicle) => (
                   <div
                     key={vehicle.id}
                     style={{
@@ -1474,7 +1678,8 @@ function App() {
                           marginTop: "4px",
                         }}
                       >
-                        {t(vehicle.location)}
+                        {Number(vehicle.lat).toFixed(4)},{" "}
+                        {Number(vehicle.lon).toFixed(4)}
                       </strong>
                     </div>
 
@@ -1505,7 +1710,7 @@ function App() {
                       >
                         {t("updated")}{" "}
                         {t("minutesAgo", {
-                          count: vehicle.time,
+                          count: new Date(vehicle.updatedAt).toLocaleTimeString(),
                         })}
                       </span>
                     </div>

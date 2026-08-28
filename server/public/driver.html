@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<body style="font-family:sans-serif;text-align:center;padding:40px;">
+  <h2>LinkPurva Driver App</h2>
+  <input id="vid" placeholder="Vehicle ID e.g. LP-204" style="padding:10px;width:80%;"/>
+  <br/><br/>
+  <button onclick="start()" style="padding:12px 24px;">Start Sharing Location</button>
+  <p id="status"></p>
+  <script>
+  function start() {
+    const id = document.getElementById('vid').value || 'LP-TEST';
+
+    const status = document.getElementById('status');
+
+    status.innerText = "Starting GPS...";
+
+    if (!navigator.geolocation) {
+      status.innerText = "GPS is not supported by this browser.";
+      return;
+    }
+
+    navigator.geolocation.watchPosition(
+      async (pos) => {
+        const { latitude, longitude } = pos.coords;
+
+        status.innerText = `GPS found: ${latitude}, ${longitude}`;
+
+        try {
+          const response = await fetch(
+            `https://compiled-shakira-participants-priced.trycloudflare.com/api/vehicles/${id}/location`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify({
+                lat: latitude,
+                lon: longitude,
+                status: "onRoute"
+              })
+            }
+          );
+
+          const data = await response.json();
+
+          if (data.success) {
+            status.innerText =
+              `Sent: ${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
+          }
+        } catch (error) {
+          status.innerText = `Server Error: ${error.message}`;
+          console.error(error);
+        }
+      },
+      (error) => {
+        status.innerText = `GPS Error: ${error.message}`;
+        console.error(error);
+      },
+      {
+        enableHighAccuracy: true,
+        maximumAge: 5000,
+        timeout: 10000
+      }
+    );
+  }
+</script>
+(error) => {
+  document.getElementById('status').innerText =
+    `GPS Error: ${error.message}`;
+  console.error(error);
+},
+{
+  enableHighAccuracy: true,
+  maximumAge: 5000,
+  timeout: 10000
+});
+    }
+  </script>
+</body>
+</html>
